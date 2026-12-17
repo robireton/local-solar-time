@@ -1,3 +1,60 @@
+:root {
+    color-scheme: light dark;
+    --ink: #241F20;
+    --hand-hour: #252024;
+    --hand-minute: #433635;
+    --hand-second: #9B1D41;
+    --pivot: #555152;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ink: #E0DBC8;
+        --hand-hour: #F2EEDF;
+        --hand-minute: #C4BFAE;
+        --hand-second: #E56A8C;
+        --pivot: #918D8E;
+    }
+}
+
+/* override the SVG presentation attributes so the face follows the theme */
+#face circle {
+    stroke: var(--ink);
+}
+
+#hour_marks,
+#minute_marks {
+    stroke: var(--ink);
+}
+
+#ecliptic {
+    fill: var(--ink);
+}
+
+#hour line {
+    stroke: var(--hand-hour);
+}
+
+#minute line {
+    stroke: var(--hand-minute);
+}
+
+#minute circle {
+    fill: var(--hand-minute);
+}
+
+#second line {
+    stroke: var(--hand-second);
+}
+
+#second circle {
+    fill: var(--pivot);
+}
+
+#second polygon {
+    stroke: var(--ink);
+}
+
 #lst_clock {
     position: relative;
     margin-bottom: 4em;
@@ -22,7 +79,7 @@
 }
 
 @media (max-width: 500px) {
-	#lst_clock .info {
-		font-size: 1.2rem;
-	}
+    #lst_clock .info {
+        font-size: 1.2rem;
+    }
 }

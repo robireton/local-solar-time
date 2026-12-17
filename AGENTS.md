@@ -21,3 +21,4 @@ Static, dependency-free browser app. A clock that shows "local solar time" for t
 - Code is plain ES modules with no transpilation; modern syntax (const/let, arrow functions, template literals) is fine.
 - `meeus.js` uses Unicode identifiers like `Δt` and `Δr` — match the existing style when editing nearby code.
 - Keep changes to `lst.js`/`circle.js` client-side only; the app has no backend.
+- Theming follows `prefers-color-scheme` via custom properties in `lst.css`. The SVG colors in `lst.html` are presentation attributes that CSS overrides — keep them as light-mode fallbacks and theme through `lst.css`, not the HTML. Sun/horizon accent colors are intentionally mode-independent.
