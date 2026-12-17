@@ -22,3 +22,4 @@ Static, dependency-free browser app. A clock that shows "local solar time" for t
 - `meeus.js` uses Unicode identifiers like `Δt` and `Δr` — match the existing style when editing nearby code.
 - Keep changes to `lst.js`/`circle.js` client-side only; the app has no backend.
 - Theming follows `prefers-color-scheme` via custom properties in `lst.css`. The SVG colors in `lst.html` are presentation attributes that CSS overrides — keep them as light-mode fallbacks and theme through `lst.css`, not the HTML. Sun/horizon accent colors are intentionally mode-independent.
+- Dial orientation: `positionSun` returns a compass bearing (0°=N, 90°=E, 180°=S), and `getSunIconPosition` plots south at the top, north at the bottom, east at the left, west at the right — the sun travels clockwise through the day. The prose in `lst.html` ("azimuth increasing clockwise from the bottom (south is at the top)") depends on this; verify against the rendered page before changing it.

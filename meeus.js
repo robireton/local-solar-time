@@ -48,7 +48,7 @@ export function positionSun (instant, lat, lon) {
 
   return {
     E: E, // value for the equation of time in minutes
-    A: Math.round(1000000 * A) / 1000000, // azimuth in degrees, measured westward from the South
+    A: Math.round(1000000 * A) / 1000000, // azimuth in degrees: 0° = North, 90° = East, 180° = South, 270° = West (standard compass bearing)
     h: Math.round(1000000 * h) / 1000000 // altitude in degrees, positive above the horizon, negative below
   }
 }
