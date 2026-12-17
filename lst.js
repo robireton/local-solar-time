@@ -1,9 +1,12 @@
 import circle from './circle.js'
 import { positionSun } from './meeus.js'
 
+// round to the nearest whole millisecond: Δt spacing in the ecliptic loop is fractional
+const toInstant = ms => Temporal.Instant.fromEpochMilliseconds(Math.round(ms))
+
 window.addEventListener('DOMContentLoaded', () => {
   if ('geolocation' in navigator) {
-    const t0 = Date.now() - window.performance.now()
+    const t0 = Temporal.Now.instant().epochMilliseconds - window.performance.now()
     navigator.geolocation.getCurrentPosition(
       position => {
         function getClockHandAngles (local, tick = false) {
@@ -29,19 +32,19 @@ window.addEventListener('DOMContentLoaded', () => {
 
         function findNoon () {
           const Δt = 360000 // milliseconds
-          let x = { t: t0, a: positionSun((new Date(t0)), position.coords.latitude, position.coords.longitude).A }
+          let x = { t: t0, a: positionSun(toInstant(t0), position.coords.latitude, position.coords.longitude).A }
           let y
           if (x.a < 180) {
-            y = { t: x.t + Δt, a: positionSun((new Date(x.t + Δt)), position.coords.latitude, position.coords.longitude).A }
+            y = { t: x.t + Δt, a: positionSun(toInstant(x.t + Δt), position.coords.latitude, position.coords.longitude).A }
             while (y.a < 180) {
               x = y
-              y = { t: x.t + Δt, a: positionSun((new Date(x.t + Δt)), position.coords.latitude, position.coords.longitude).A }
+              y = { t: x.t + Δt, a: positionSun(toInstant(x.t + Δt), position.coords.latitude, position.coords.longitude).A }
             }
           } else {
-            y = { t: x.t - Δt, a: positionSun((new Date(x.t - Δt)), position.coords.latitude, position.coords.longitude).A }
+            y = { t: x.t - Δt, a: positionSun(toInstant(x.t - Δt), position.coords.latitude, position.coords.longitude).A }
             while (y.a > 180) {
               x = y
-              y = { t: x.t - Δt, a: positionSun((new Date(x.t - Δt)), position.coords.latitude, position.coords.longitude).A }
+              y = { t: x.t - Δt, a: positionSun(toInstant(x.t - Δt), position.coords.latitude, position.coords.longitude).A }
             }
           }
           return y.t + (180 - y.a) * ((x.t - y.t) / (x.a - y.a)) // linear interpolation
@@ -54,15 +57,17 @@ window.addEventListener('DOMContentLoaded', () => {
           dot.setAttribute('cy', pos.y)
           dot.setAttribute('r', 1.25 + elevation / 90 / 2)
           const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
-          title.textContent = `${(new Date(t)).toTimeString()}; azimuth: ${circle.DDtoDMS(azimuth)}; elevation: ${circle.DDtoDMS(elevation)}`
+          const when = toInstant(t).toZonedDateTimeISO(Temporal.Now.timeZoneId())
+          title.textContent = `${when.toString()}; azimuth: ${circle.DDtoDMS(azimuth)}; elevation: ${circle.DDtoDMS(elevation)}`
           dot.appendChild(title)
           document.getElementById('ecliptic').appendChild(dot)
         }
 
         function updateDisplay (timestamp) {
-          const t = new Date(t0 + timestamp)
+          const t = toInstant(t0 + timestamp)
           const sun = positionSun(t, position.coords.latitude, position.coords.longitude)
-          const local = circle.normalizedDegrees((t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 + t.getUTCMilliseconds() / 3600000 + position.coords.longitude * 24 / 360 + sun.E / 60) * 15) / 15
+          const utc = t.toZonedDateTimeISO('UTC')
+          const local = circle.normalizedDegrees((utc.hour + utc.minute / 60 + utc.second / 3600 + utc.millisecond / 3600000 + position.coords.longitude * 24 / 360 + sun.E / 60) * 15) / 15
 
           const angles = getClockHandAngles(local)
           document.getElementById('hour').setAttribute('transform', `rotate(${angles.hour})`)
@@ -82,20 +87,20 @@ window.addEventListener('DOMContentLoaded', () => {
           const tNoon = findNoon()
           const dots = []
           let t = tNoon
-          let sun = positionSun((new Date(t)), position.coords.latitude, position.coords.longitude)
+          let sun = positionSun(toInstant(t), position.coords.latitude, position.coords.longitude)
 
           const A0 = sun.A
           while (sun.A <= A0) {
             dots.push({ t: t, a: sun.A, h: sun.h })
             t -= Δt
-            sun = positionSun((new Date(t)), position.coords.latitude, position.coords.longitude)
+            sun = positionSun(toInstant(t), position.coords.latitude, position.coords.longitude)
           }
           t = tNoon + Δt
-          sun = positionSun((new Date(t)), position.coords.latitude, position.coords.longitude)
+          sun = positionSun(toInstant(t), position.coords.latitude, position.coords.longitude)
           while (sun.A > A0) {
             dots.push({ t: t, a: sun.A, h: sun.h })
             t += Δt
-            sun = positionSun((new Date(t)), position.coords.latitude, position.coords.longitude)
+            sun = positionSun(toInstant(t), position.coords.latitude, position.coords.longitude)
           }
           dots.sort((a, b) => a.t - b.t) // sorting only makes the DOM tidyier; makes no visual difference
           for (const d of dots) addEclipticDot(d.t, d.a, d.h)
