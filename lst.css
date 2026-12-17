@@ -57,8 +57,11 @@
 
 #lst_clock {
     position: relative;
-    margin-bottom: 4em;
-    width: 100%;
+    /* square clock capped to the viewport height so it is never clipped on
+       wide viewports; 8px accounts for the body's default top margin */
+    width: min(100%, calc(100vh - 8px));
+    width: min(100%, calc(100dvh - 8px));
+    margin: 0 auto 4em;
 }
 
 #lst_clock .info {
